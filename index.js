@@ -6,6 +6,7 @@ const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
 const studentCtrl = require('./studentController');
 const gradeCtrl = require('./gradeController');
+const adminGradeCtrl = require('./adminGradeController');
 const feeCtrl = require('./feeController');
 const attendanceCtrl = require('./attendanceController');
 const classCtrl = require('./classController');
@@ -80,6 +81,9 @@ router.get('/students/:id/attendance',
 
 // ══════════════════════════════════════════════════
 //  GRADES ROUTES  /api/grades
+router.get('/grades/classes/:classId/subjects', protect, authorize('admin'), adminGradeCtrl.getClassSubjects);
+router.get('/grades/classes/:classId/students', protect, authorize('admin'), adminGradeCtrl.getClassStudents);
+
 // ══════════════════════════════════════════════════
 
 // Teacher records one grade
