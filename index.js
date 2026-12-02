@@ -32,6 +32,7 @@ router.put('/classes/:id', protect, authorize('admin'), classCtrl.updateClass);
 //  TEACHER ROUTES  /api/teachers
 // ══════════════════════════════════════════════════
 router.get('/teachers', protect, authorize('admin'), teacherCtrl.getTeachers);
+router.put('/teachers/:id', protect, authorize('admin'), teacherCtrl.updateTeacher);
 
 // ══════════════════════════════════════════════════
 //  STUDENT ROUTES  /api/students
