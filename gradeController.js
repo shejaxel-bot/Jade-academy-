@@ -190,7 +190,7 @@ exports.getClassGrades = async (req, res) => {
     const [rows] = await db.execute(
       `SELECT s.id AS student_id, s.reg_number,
               u.full_name AS student_name,
-              sub.name AS subject, sub.code,
+              g.subject_id, sub.name AS subject, sub.code,
               g.cat_score, g.exam_score, g.total_score, g.grade_letter, g.remarks
        FROM students s
        JOIN users u ON s.user_id = u.id
