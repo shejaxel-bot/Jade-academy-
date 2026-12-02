@@ -8,6 +8,7 @@ const studentCtrl = require('./studentController');
 const gradeCtrl = require('./gradeController');
 const feeCtrl = require('./feeController');
 const attendanceCtrl = require('./attendanceController');
+const classCtrl = require('./classController');
 const { requireStudentAccess, resolveOwnStudentId, requireClassAccess, requireTeachingAssignment, requireBulkTeachingAssignment, requireAttendanceAssignment, requireGradeStudentAccess, requireHomeroomClassAccess } = require('./studentAccess');
 
 // ══════════════════════════════════════════════════
@@ -17,6 +18,14 @@ router.post('/auth/login',           authCtrl.login);
 router.post('/auth/register',        protect, authorize('admin'), authCtrl.register);
 router.get( '/auth/me',              protect, authCtrl.getMe);
 router.put( '/auth/change-password', protect, authCtrl.changePassword);
+
+// ══════════════════════════════════════════════════
+//  CLASS ROUTES  /api/classes
+// ══════════════════════════════════════════════════
+router.get('/classes', protect, authorize('admin'), classCtrl.getClasses);
+router.get('/classes/teachers', protect, authorize('admin'), classCtrl.getTeachers);
+router.post('/classes', protect, authorize('admin'), classCtrl.createClass);
+router.put('/classes/:id', protect, authorize('admin'), classCtrl.updateClass);
 
 // ══════════════════════════════════════════════════
 //  STUDENT ROUTES  /api/students
