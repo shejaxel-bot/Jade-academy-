@@ -4,6 +4,7 @@ const router  = express.Router();
 
 const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
+const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
 const gradeCtrl = require('./gradeController');
 const adminGradeCtrl = require('./adminGradeController');
@@ -15,6 +16,9 @@ const { requireStudentAccess, resolveOwnStudentId, requireClassAccess, requireTe
 
 // ══════════════════════════════════════════════════
 //  AUTH ROUTES  /api/auth
+router.get('/users', protect, authorize('admin'), userCtrl.getUsers);
+router.patch('/users/:id/status', protect, authorize('admin'), userCtrl.updateUserStatus);
+
 // ══════════════════════════════════════════════════
 router.post('/auth/login',           authCtrl.login);
 router.post('/auth/register',        protect, authorize('admin'), authCtrl.register);
