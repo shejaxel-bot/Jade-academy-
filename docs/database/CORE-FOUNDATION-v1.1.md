@@ -1,14 +1,14 @@
-# Jade Academy Core Foundation v1.1 — Detailed Data Model
+# Jaxe Academy Core Foundation v1.1 — Detailed Data Model
 
 **Parent blueprint:** docs/database/BLUEPRINT-v1.md  
 **Branch:** docs/database-blueprint-v1  
-**Status:** Proposed design; not executable SQL  
+**Status:** Proposed design informed by a read-only live TiDB inventory; not a canonical schema snapshot or executable SQL  
 **Target:** MySQL-compatible TiDB Cloud  
 **Safety:** No production schema or data changes are authorized.
 
 ## 1. Scope and principles
 
-Current API tables are retained: users, classes, students, subjects, class_subjects, grades, attendance, fee_types, fee_payments, and events. The root database.sql is authoritative; database/schema.sql is legacy and incompatible.
+The read-only live TiDB inventory used for this draft found these current API tables: `users`, `classes`, `students`, `subjects`, `class_subjects`, `grades`, `attendance`, `fee_types`, `fee_payments`, and `events`. Treat live TiDB metadata as authoritative for deployed state and re-inspect it before any migration. The root `database.sql` is a bootstrap/reference script containing sample-data statements, not a verified production-schema snapshot. `database/schema.sql` is a separate legacy design with incompatible table and column names; do not import it into the current API database.
 
 This foundation proposes nine additive tables:
 - academic_years
