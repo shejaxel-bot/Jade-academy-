@@ -1,6 +1,6 @@
-# Jade Academy Database Blueprint v1
+# Jaxe Academy Database Blueprint v1
 
-**Status:** Planning draft, reviewed against the current root database.sql and database/README.md.
+**Status:** Planning draft informed by a read-only inspection of the live TiDB database; not a canonical production-schema snapshot.
 **Branch:** docs/database-blueprint-v1
 **Target:** MySQL-compatible TiDB Cloud.
 **Scope:** School-management database foundation. This is design guidance, not executable SQL.
@@ -16,7 +16,7 @@
 - Collect only sensitive data the school actually needs.
 
 ## 2. Existing baseline (do not recreate)
-The authoritative schema is root-level database.sql. database/schema.sql is legacy/incompatible and must not be imported into the API database.
+The live TiDB database is the authority for the deployed schema. The read-only inventory used for this draft found these existing tables: `users`, `classes`, `students`, `subjects`, `class_subjects`, `grades`, `attendance`, `fee_types`, `fee_payments`, and `events`. The checked-in root `database.sql` is a bootstrap/reference script and includes sample INSERT statements; it must not be treated as a verified snapshot of the live database or re-run against production. `database/schema.sql` is a separate legacy design with incompatible table and column names and must not be imported into the current API database. Re-inspect live TiDB metadata before designing or applying any migration.
 
 | Existing table | Purpose | Review notes |
 |---|---|---|
@@ -182,7 +182,7 @@ Sensitive medical, counseling, disciplinary, and safeguarding data requires poli
 6. Apply production changes during approved maintenance.
 7. Verify schema, counts, constraints and application health.
 8. Deploy compatible API code with a recovery plan.
-9. Never reinitialize live DB by running root database.sql; it includes demo/sample sections.
+9. Never reinitialize the live DB by running root `database.sql`; it is a bootstrap/reference script containing sample-data statements, not a production snapshot.
 
 ## 9. Next design artifact
 Prepare Core Foundation v1.1 at column level: staff/guardian relationship, academic years/terms/enrollment, permissions, audit, migration ledger/runner, ERD and precise constraints. Review before SQL. **No live DB changes are authorized by this blueprint.**
