@@ -1,7 +1,7 @@
 (() => {
   const API = (window.JAXE_API_BASE_URL || '').replace(/\/$/, '');
-  const token = () => sessionStorage.getItem('jaxe_library_token');
-  const user = () => { try { return JSON.parse(sessionStorage.getItem('jaxe_library_user') || 'null'); } catch { return null; } };
+  const token = () => localStorage.getItem('token') || sessionStorage.getItem('jaxe_library_token');
+  const user = () => { try { return JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('jaxe_library_user') || 'null'); } catch { return null; } };
   const api = async (path, options={}) => {
     const headers = new Headers(options.headers || {});
     if (token()) headers.set('Authorization', 'Bearer ' + token());
@@ -25,7 +25,7 @@
     const link = document.createElement('a');
     link.href = objectUrl; link.download = filename || 'learning-resource';
     document.body.appendChild(link); link.click(); link.remove();
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   };
   const loginModal = document.getElementById('loginModal');
   const showLogin = () => loginModal?.classList.add('open');
@@ -43,14 +43,14 @@
       const result = await api('/api/auth/login', {method:'POST', body:JSON.stringify(body)});
       if (result.user?.role === 'student' && (!result.user.profile || result.user.profile.status !== 'active')) throw new Error('Your student profile is not active. Please contact the school office.');
       if (!['student','admin'].includes(result.user?.role)) throw new Error('This Library login is for students and Library administrators.');
-      sessionStorage.setItem('jaxe_library_token', result.token);
-      sessionStorage.setItem('jaxe_library_user', JSON.stringify(result.user));
+      localStorage.setItem('token', result.token);
+      localStorage.setItem('user', JSON.stringify(result.user));
       location.href = 'resources.html';
     } catch(err) { status.textContent = err.message; }
     finally { submit.disabled = false; }
   });
   document.querySelectorAll('[data-logout]').forEach(el => el.addEventListener('click', () => {
-    sessionStorage.removeItem('jaxe_library_token'); sessionStorage.removeItem('jaxe_library_user'); location.href='library.html';
+    localStorage.removeItem('token'); localStorage.removeItem('user'); sessionStorage.removeItem('jaxe_library_token'); sessionStorage.removeItem('jaxe_library_user'); location.href='../index.html';
   }));
   const requireSession = () => {
     if (!token() || !user()) { location.href='library.html?login=required'; return false; }

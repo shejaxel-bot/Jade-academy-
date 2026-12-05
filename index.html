@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jaxe Academy – Shaping Future Minds </title>
+<title>Jaxe Academy | Uburezi Buzira Inenge</title>
+<script src="api-config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
     :root {
@@ -699,7 +700,7 @@
 let currentRole = 'student';
 let currentSlide = 0;
 
-const API_BASE_URL = window.JAXE_API_URL || 'http://127.0.0.1:5000';
+const API_BASE_URL = (window.JAXE_API_URL || '').replace(/\/$/, '');
 
 function openModal(role = 'student') {
     document.getElementById('loginModal').classList.add('open');
@@ -792,7 +793,7 @@ async function handleLogin(e) {
         window.location.href = dashboards[data.user.role];
     } catch (err) {
         console.error('Portal login error:', err);
-        showLoginMessage(`Could not reach the login service. ${err.message} Check that the backend is running on port 5000 and that CORS allows this Live Server address.`);
+        showLoginMessage(`Could not reach the login service. ${err.message} Check that the API is running and that its configured origin allows this website.`);
     } finally {
         submitButton.disabled = false;
         submitButton.textContent = 'Login';

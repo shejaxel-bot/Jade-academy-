@@ -42,10 +42,13 @@ const requireStudentAccess = (parameterName = 'id') => async (req, res, next) =>
                    SELECT 1 FROM classes c
                    WHERE c.id = s.class_id AND c.teacher_id = ?
                  )
-                 
+                 OR EXISTS (
+                   SELECT 1 FROM class_subjects cs
+                   WHERE cs.class_id = s.class_id AND cs.teacher_id = ?
+                 )
                )
              LIMIT 1`;
-      params = [studentId, userId];
+      params = [studentId, userId, userId];
     } else {
       return res.status(403).json({ success: false, message: 'Access denied.' });
     }

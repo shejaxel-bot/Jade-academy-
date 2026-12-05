@@ -5,6 +5,7 @@ const router  = express.Router();
 const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
 const libraryCtrl = require('./libraryController');
+const parentCtrl = require('./parentController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
 const gradeCtrl = require('./gradeController');
@@ -34,7 +35,7 @@ router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploa
 // ══════════════════════════════════════════════════
 //  CLASS ROUTES  /api/classes
 // ══════════════════════════════════════════════════
-router.get('/classes', protect, authorize('admin'), classCtrl.getClasses);
+router.get('/classes', protect, authorize('admin', 'teacher'), classCtrl.getClasses);
 router.get('/classes/teachers', protect, authorize('admin'), classCtrl.getTeachers);
 router.post('/classes', protect, authorize('admin'), classCtrl.createClass);
 router.put('/classes/:id', protect, authorize('admin'), classCtrl.updateClass);
@@ -48,6 +49,9 @@ router.put('/teachers/:id', protect, authorize('admin'), teacherCtrl.updateTeach
 // ══════════════════════════════════════════════════
 //  STUDENT ROUTES  /api/students
 // ══════════════════════════════════════════════════
+
+// Parent: list only student profiles linked to the authenticated parent account.
+router.get('/parents/me/students', protect, authorize('parent'), parentCtrl.getMyStudents);
 
 // My own profile (student logs in and views their info)
 router.get('/students/me',
@@ -91,8 +95,8 @@ router.get('/students/:id/attendance',
 
 // ══════════════════════════════════════════════════
 //  GRADES ROUTES  /api/grades
-router.get('/grades/classes/:classId/subjects', protect, authorize('admin'), adminGradeCtrl.getClassSubjects);
-router.get('/grades/classes/:classId/students', protect, authorize('admin'), adminGradeCtrl.getClassStudents);
+router.get('/grades/classes/:classId/subjects', protect, authorize('admin', 'teacher'), requireClassAccess('classId'), adminGradeCtrl.getClassSubjects);
+router.get('/grades/classes/:classId/students', protect, authorize('admin', 'teacher'), requireClassAccess('classId'), adminGradeCtrl.getClassStudents);
 
 // ══════════════════════════════════════════════════
 

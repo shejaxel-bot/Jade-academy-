@@ -19,8 +19,12 @@ exports.getAllStudents = async (req, res) => {
     const params = [];
 
     if (req.user.role === 'teacher') {
-      conditions.push('s.class_id IN (SELECT id FROM classes WHERE teacher_id = ?)');
-      params.push(req.user.id);
+      conditions.push(`s.class_id IN (
+        SELECT c.id FROM classes c WHERE c.teacher_id = ?
+        UNION
+        SELECT cs.class_id FROM class_subjects cs WHERE cs.teacher_id = ?
+      )`);
+      params.push(req.user.id, req.user.id);
     }
 
     if (class_id) {

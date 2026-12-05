@@ -62,7 +62,7 @@ const footer = `<footer>
     <div class="footer-col"><h4>Academics</h4><a href="nursery.html">Nursery</a><a href="primary.html">Primary</a><a href="secondary.html">Secondary</a><a href="cambridge.html">Cambridge</a><a href="calendar.html">Calendar</a></div>
     <div class="footer-col"><h4>Portals</h4><a href="#" onclick="openModal('student');return false;">Student Login</a><a href="#" onclick="openModal('parent');return false;">Parent Login</a><a href="#" onclick="openModal('teacher');return false;">Staff Login</a><a href="library.html">Library</a></div>
   </div>
-  <div class="footer-bottom"><span>© 2026 Excel Academy. All rights reserved.</span><span>Designed by <a href="#" style="color:var(--gold);text-decoration:none;">Your Tech Team</a></span></div>
+  <div class="footer-bottom"><span>© 2026 Jaxe Academy. All rights reserved.</span><span>Designed by <a href="#" style="color:var(--gold);text-decoration:none;">Your Tech Team</a></span></div>
 </footer>`;
 
 const modal = `<div class="modal-overlay" id="loginModal">
@@ -179,7 +179,7 @@ const head = (title) => `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${title} — Excel Academy</title>
+<title>${title} — Jaxe Academy</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 ${css}
 </head>
@@ -218,9 +218,9 @@ const welcome = page('Welcome Messages', 'About Us / <span>Welcome Messages</spa
           <div><div style="font-weight:700;font-size:1rem;">Mr. Marcel Nzeyimana</div><div style="font-size:.75rem;color:var(--gold);font-family:'DM Mono',monospace;">DIRECTOR / FOUNDER</div></div>
         </div>
         <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--gold);line-height:.5;margin-bottom:16px;">"</div>
-        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">Welcome to Excel Academy — a place where every child is known, valued, and inspired. Since our founding in 2010, we have remained committed to one truth: that education is the most powerful gift we can give a child.</p>
+        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">Welcome to Jaxe Academy — a place where every child is known, valued, and inspired. Since our founding in 2010, we have remained committed to one truth: that education is the most powerful gift we can give a child.</p>
         <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">We do not simply teach subjects — we nurture future leaders, thinkers, and contributors to society. Our teachers are not just educators; they are mentors who invest in each learner's story.</p>
-        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;">I invite every family to join our journey. Whether your child is in Nursery or Cambridge, they will find at Excel Academy a second home built on love, discipline, and excellence.</p>
+        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;">I invite every family to join our journey. Whether your child is in Nursery or Cambridge, they will find at Jaxe Academy a second home built on love, discipline, and excellence.</p>
       </div>
       <div style="background:white;border-radius:10px;padding:40px;border-left:4px solid var(--navy);">
         <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
@@ -228,7 +228,7 @@ const welcome = page('Welcome Messages', 'About Us / <span>Welcome Messages</spa
           <div><div style="font-weight:700;font-size:1rem;">Mrs. Ange Uwimana</div><div style="font-size:.75rem;color:var(--gold);font-family:'DM Mono',monospace;">HEAD OF ACADEMICS</div></div>
         </div>
         <div style="font-family:'Cormorant Garamond',serif;font-size:1.8rem;color:var(--navy);line-height:.5;margin-bottom:16px;">"</div>
-        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">Academic excellence is not a destination — it is a culture we build every single day. At Excel Academy, our curriculum is designed to challenge, inspire, and equip students with the critical thinking skills they need for the 21st century.</p>
+        <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">Academic excellence is not a destination — it is a culture we build every single day. At Jaxe Academy, our curriculum is designed to challenge, inspire, and equip students with the critical thinking skills they need for the 21st century.</p>
         <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;margin-bottom:16px;">Our teachers undergo continuous professional development to ensure they deliver world-class instruction. We blend Rwanda's Competency-Based Curriculum with the internationally recognised Cambridge framework.</p>
         <p style="font-size:.9rem;color:var(--slate);line-height:1.85;font-style:italic;">To our students: come curious, leave extraordinary. That is our promise to you.</p>
       </div>
@@ -314,7 +314,7 @@ const documents = page('Key Documents', 'About Us / <span>Key Documents</span>',
 
 // EVENTS PAGE
 const events = page('Events & News', 'Events',
-'School <em>Events & News</em>', 'Stay updated on what\'s happening at Excel Academy.',
+'School <em>Events & News</em>', 'Stay updated on what\'s happening at Jaxe Academy.',
 `<section>
   <div class="max-w">
     <div style="display:flex;gap:10px;margin-bottom:32px;flex-wrap:wrap;">
@@ -388,15 +388,16 @@ const contact = page('Contact Us', 'Contact',
       <div>
         <div style="background:white;border-radius:12px;padding:36px;border:1px solid #e8e0d4;">
           <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:24px;">Send Us a Message</h3>
-          <form onsubmit="return false;" style="display:flex;flex-direction:column;gap:16px;">
+          <form action="mailto:info@excelacademy.rw" method="post" enctype="text/plain" style="display:flex;flex-direction:column;gap:16px;">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-              <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Full Name</label><input type="text" placeholder="Your name" style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
-              <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Email Address</label><input type="email" placeholder="your@email.com" style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
+              <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Full Name</label><input type="text" name="Full name" placeholder="Your name" required style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
+              <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Email Address</label><input type="email" name="Email" placeholder="your@email.com" required style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
             </div>
-            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Phone Number</label><input type="tel" placeholder="+250 ..." style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
-            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Enquiry Type</label><select style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--slate);"><option>Admission Enquiry</option><option>Academic Information</option><option>Fee Structure</option><option>Online Portal Support</option><option>General Information</option></select></div>
-            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Message</label><textarea rows="5" placeholder="How can we help you?" style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;"></textarea></div>
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Phone Number</label><input type="tel" name="Phone" placeholder="+250 ..." style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;"></div>
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Enquiry Type</label><select name="Enquiry type" style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--slate);"><option>Admission Enquiry</option><option>Academic Information</option><option>Fee Structure</option><option>Online Portal Support</option><option>General Information</option></select></div>
+            <div><label style="font-size:.75rem;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Message</label><textarea name="Message" rows="5" placeholder="How can we help you?" required style="width:100%;padding:11px 14px;border:1px solid #e0d8cc;border-radius:5px;font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;"></textarea></div>
             <button type="submit" style="background:var(--gold);color:white;border:none;padding:14px;border-radius:5px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;" onmouseover="this.style.background='var(--navy)'" onmouseout="this.style.background='var(--gold)'">Send Message →</button>
+            <p style="font-size:.75rem;color:var(--muted);line-height:1.5;">Submitting opens your email application with your message prepared. If it does not open, contact the school using the email address shown on this page.</p>
           </form>
         </div>
       </div>
@@ -415,7 +416,7 @@ function academicPage(title, slug, color, ages, desc, highlights, subjects, acti
           <div class="section-label">About This Section</div>
           <h2 class="section-title">Nurturing Every <em style="font-style:italic;color:var(--gold);">Learner</em></h2>
           <p style="font-size:.95rem;color:var(--slate);line-height:1.85;margin-bottom:20px;">${desc} Our dedicated team ensures that every child receives the individual attention and support they need to thrive.</p>
-          <p style="font-size:.95rem;color:var(--slate);line-height:1.85;margin-bottom:32px;">At Excel Academy, learning goes beyond textbooks. We combine Rwanda's national curriculum with enriched activities, technology, and character development to produce well-rounded graduates.</p>
+          <p style="font-size:.95rem;color:var(--slate);line-height:1.85;margin-bottom:32px;">At Jaxe Academy, learning goes beyond textbooks. We combine Rwanda's national curriculum with enriched activities, technology, and character development to produce well-rounded graduates.</p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <div style="background:var(--navy);color:white;padding:10px 20px;border-radius:5px;font-size:.78rem;font-family:'DM Mono',monospace;">${ages}</div>
             <a href="#" onclick="openModal('student');return false;" style="background:var(--gold);color:white;padding:10px 20px;border-radius:5px;font-size:.78rem;font-weight:600;text-decoration:none;letter-spacing:.04em;">Apply Now →</a>

@@ -23,6 +23,12 @@ exports.getClasses = async (req, res) => {
     const conditions = [];
     const params = [];
 
+    // Teachers see only classes where they are homeroom teachers or have a subject assignment.
+    if (req.user?.role === 'teacher') {
+      conditions.push('(c.teacher_id = ? OR EXISTS (SELECT 1 FROM class_subjects cs WHERE cs.class_id = c.id AND cs.teacher_id = ?))');
+      params.push(req.user.id, req.user.id);
+    }
+
     if (section) {
       if (!SECTIONS.includes(section)) {
         return res.status(400).json({ success: false, message: 'Invalid class section.' });
