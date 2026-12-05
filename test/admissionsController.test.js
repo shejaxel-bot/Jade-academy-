@@ -74,3 +74,13 @@ test('admin review rejects unsupported state transitions', async () => {
   assert.equal(res.statusCode, 400);
   assert.match(res.body.message, /under_review or rejected/i);
 });
+
+test('setup link recovery rejects a missing user code before database access', async () => {
+  let queried = false;
+  const controller = loadController({ getConnection: async () => { queried = true; throw new Error('Database should not be called'); } });
+  const res = response();
+  await controller.reissueAccountSetup({ body: {} }, res);
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.success, false);
+  assert.equal(queried, false);
+});
