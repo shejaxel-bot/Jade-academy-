@@ -62,6 +62,14 @@
           </div>
           <p><button class="btn gold" id="registerButton" type="submit">Create student registration</button></p>
         </form>
+        <hr style="border:0;border-top:1px solid #e2e6ec;margin:28px 0">
+        <h3>Recover an account setup link</h3>
+        <p class="sub">Use this if a student or parent lost the original link or it expired. Active accounts cannot use this recovery action.</p>
+        <form id="reissueForm" class="filters">
+          <input name="user_code" maxlength="30" placeholder="Student or parent user code" required>
+          <button class="btn" id="reissueButton" type="submit">Create a fresh setup link</button>
+        </form>
+        <div id="reissueMessage" class="message"></div>
       </div>
     </section>
     <div id="setupResult" class="panel hidden"><div class="panel-head"><h2>Account setup links</h2></div><div class="panel-body" id="setupResultBody"></div></div>
