@@ -56,7 +56,7 @@
       box.classList.remove('hidden');box.innerHTML='<p class="loading">Loading academic and attendance records…</p>';
       try{
         const [report,attendance,fees]=await Promise.allSettled([
-          api('/api/grades/report-card/'+id),api('/api/attendance/student/'+id+'/summary'),api('/api/fees/student/'+id)
+          api('/api/grades/report-card/'+id+'?term=term1&academic_year='+encodeURIComponent((new Date().getFullYear())+'-'+(new Date().getFullYear()+1))),api('/api/attendance/student/'+id+'/summary'),api('/api/fees/student/'+id)
         ]);
         let html='';
         if(report.status==='fulfilled'){const d=report.value.data||report.value;html+='<h3>Report card</h3><pre>'+esc(JSON.stringify(d,null,2))+'</pre>';}else html+='<p class="status error">Report card: '+esc(report.reason.message)+'</p>';
@@ -78,7 +78,7 @@
       if(!id){$('classData').innerHTML='';return;}
       try{
         const [students,subjects]=await Promise.all([api('/api/grades/classes/'+id+'/students'),api('/api/grades/classes/'+id+'/subjects')]);
-        const st=students.data||[],su=subjects.data||[];
+        const st=students.data||[],su=(subjects.data||[]).filter(x=>x.teacher_id===undefined||Number(x.teacher_id)===Number(account.id));
         $('classData').innerHTML='<h3>Students</h3>'+table(['Name','Registration number'],st.map(s=>[esc(s.student_name),esc(s.reg_number)]))+'<h3>Assigned subjects</h3>'+table(['Subject','Teacher'],su.map(s=>[esc(s.name),esc(s.teacher_name||'—')]));
         $('gradeSubject').innerHTML='<option value="">Choose subject</option>'+su.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+'</option>').join('');
         $('attendanceRows').innerHTML=st.map(s=>'<tr><td>'+esc(s.student_name)+'</td><td>'+esc(s.reg_number)+'</td><td><select data-attendance="'+Number(s.student_id)+'"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></td></tr>').join('');
