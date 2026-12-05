@@ -41,6 +41,7 @@
     try {
       const body = {user_code: document.getElementById('loginCode').value.trim(), password: document.getElementById('loginPassword').value};
       const result = await api('/api/auth/login', {method:'POST', body:JSON.stringify(body)});
+      if (result.user?.role === 'student' && (!result.user.profile || result.user.profile.status !== 'active')) throw new Error('Your student profile is not active. Please contact the school office.');
       if (!['student','admin'].includes(result.user?.role)) throw new Error('This Library login is for students and Library administrators.');
       sessionStorage.setItem('jaxe_library_token', result.token);
       sessionStorage.setItem('jaxe_library_user', JSON.stringify(result.user));
