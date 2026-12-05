@@ -6,7 +6,7 @@ const multer = require('multer');
 const db = require('./db');
 
 const CATEGORIES = new Set(['books','past-papers','video-lessons','journals','lesson-resources','online-databases']);
-const UPLOAD_DIR = path.join(__dirname, 'uploads', 'library');
+const UPLOAD_DIR = process.env.LIBRARY_UPLOAD_DIR || path.join(__dirname, 'uploads', 'library');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const allowedTypes = new Map([
   ['.pdf', ['application/pdf']], ['.doc', ['application/msword','application/octet-stream']],
