@@ -162,5 +162,5 @@
     catch (error) { show('globalMessage', error.message); }
   });
 
-  Promise.all([loadClasses(), loadApplications()]).catch((error) => show('globalMessage', error.message));
+  loadClasses().then(loadApplications).catch((error) => show('globalMessage', error.message));
 })();
