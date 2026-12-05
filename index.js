@@ -4,6 +4,7 @@ const router  = express.Router();
 
 const { protect, authorize } = require('./auth');
 const authCtrl = require('./authController');
+const libraryCtrl = require('./libraryController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
 const gradeCtrl = require('./gradeController');
@@ -24,6 +25,11 @@ router.post('/auth/login',           authCtrl.login);
 router.post('/auth/register',        protect, authorize('admin'), authCtrl.register);
 router.get( '/auth/me',              protect, authCtrl.getMe);
 router.put( '/auth/change-password', protect, authCtrl.changePassword);
+
+// DIGITAL LIBRARY: students browse/download; administrators publish files.
+router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.listResources);
+router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.downloadResource);
+router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploadResource);
 
 // ══════════════════════════════════════════════════
 //  CLASS ROUTES  /api/classes
