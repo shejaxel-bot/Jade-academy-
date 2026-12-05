@@ -11,7 +11,7 @@ This repository contains the public school website, role-based school portals, a
 - `admin-dashboard.html` — administrator workspace.
 - `student-dashboard.html`, `parent-dashboard.html`, `teacher-dashboard.html` — authenticated role dashboards.
 - `server.js`, `index.js`, and controller files — Express API and route handlers.
-- `database/schema.sql` and `database/migrations/` — database reference schema and additive migrations.
+- `database.sql` — authoritative schema for the current API. `database/schema.sql` is legacy reference only. `database/migrations/` contains additive migrations.
 - `pages/library-assets/` — Digital Library frontend assets.
 - `pages/portal-assets/` — shared role dashboard styles and scripts.
 
@@ -127,3 +127,22 @@ Before public launch:
 ## Security note
 
 Do not use real student or parent records in development tests. Use test accounts and non-sensitive sample data. Review role permissions and backup procedures before production use.
+
+
+## Student admissions
+
+The admissions workflow is an additive feature built on the current API schema:
+
+1. Parents and guardians submit an application at `pages/admissions.html`.
+2. Administrators review applications at `admin-admissions.html` (also linked from the Admin dashboard).
+3. Approval creates the student account and student profile in one database transaction and links a parent account.
+4. Administrators can also register a student directly from the Admissions workspace.
+5. New accounts remain inactive until a one-time password setup link is completed. Setup links expire after 72 hours and can be used once. The student signs in with the generated `STU-...` user code and chosen password; the same login is used for the Student Portal and Digital Library.
+
+### Admissions migration and account setup
+
+Review and apply `database/migrations/002_create_admissions.sql` once to the same TiDB/MySQL database used by the API. It creates only `admission_applications` and `account_setup_tokens`; it does not recreate or alter existing school tables.
+
+The current repository does not configure an email delivery provider. The admin workspace therefore displays each new account's one-time setup link once after approval/registration. Share that link with the intended parent/student through a trusted private channel. Do not post it in public messages or commit it. Configure an email provider before automating delivery.
+
+Run `npm run check:syntax` and `npm test` before deployment. Do not run migrations against the live school database until the SQL has been reviewed and a backup is available.
