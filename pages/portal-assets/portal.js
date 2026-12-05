@@ -98,7 +98,7 @@
     });
     $('saveGrades').addEventListener('click',async()=>{
       const class_id=Number($('classSelect').value),subject_id=Number($('gradeSubject').value),term=$('gradeTerm').value,academic_year=$('gradeYear').value.trim();
-      if(!class_id||!subject_id||!['term1','term2','term3'].includes(term)||!/^\\d{4}-\\d{4}$/.test(academic_year)||Number(academic_year.slice(5))!==Number(academic_year.slice(0,4))+1)return show('classStatus','Choose a class and subject and enter a consecutive academic year (YYYY-YYYY).','error');
+      if(!class_id||!subject_id||!['term1','term2','term3'].includes(term)||!/^\d{4}-\d{4}$/.test(academic_year)||Number(academic_year.slice(5))!==Number(academic_year.slice(0,4))+1)return show('classStatus','Choose a class and subject and enter a consecutive academic year (YYYY-YYYY).','error');
       const map=new Map();
       document.querySelectorAll('[data-score]').forEach(x=>{const id=Number(x.dataset.student);if(!map.has(id))map.set(id,{student_id:id,cat_score:'',exam_score:''});map.get(id)[x.dataset.score==='cat'?'cat_score':'exam_score']=x.value.trim();});
       const grades=[];let invalid=false;
