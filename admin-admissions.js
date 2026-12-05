@@ -6,6 +6,9 @@
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let classes = [];
+  let applicationPage = 1;
+  let applicationTotal = 0;
+  const applicationPageSize = 25;
 
   function logout() {
     localStorage.removeItem('token');
@@ -69,7 +72,12 @@
     $('applicationRows').innerHTML = '<tr><td colspan="7">Loading applications…</td></tr>';
     try {
       const status = $('statusFilter').value;
-      const result = await api('/api/admissions/applications?page=1&limit=100' + (status ? '&status=' + encodeURIComponent(status) : ''));
+      const result = await api('/api/admissions/applications?page=' + applicationPage + '&limit=' + applicationPageSize + (status ? '&status=' + encodeURIComponent(status) : ''));
+      applicationTotal = result.total || 0;
+      const pages = Math.max(1, Math.ceil(applicationTotal / applicationPageSize));
+      $('applicationPageInfo').textContent = 'Page ' + applicationPage + ' of ' + pages + ' · ' + applicationTotal + ' applications';
+      $('applicationPrev').disabled = applicationPage <= 1;
+      $('applicationNext').disabled = applicationPage >= pages;
       if (!result.data.length) {
         $('applicationRows').innerHTML = '<tr><td colspan="7">No applications found.</td></tr>';
         return;
@@ -156,7 +164,9 @@
     $('directPanel').classList.toggle('hidden', button.dataset.tab !== 'direct');
   }));
   $('reloadApplications').addEventListener('click', loadApplications);
-  $('statusFilter').addEventListener('change', loadApplications);
+  $('statusFilter').addEventListener('change', () => { applicationPage = 1; loadApplications(); });
+  $('applicationPrev').addEventListener('click', () => { if (applicationPage > 1) { applicationPage -= 1; loadApplications(); } });
+  $('applicationNext').addEventListener('click', () => { if (applicationPage * applicationPageSize < applicationTotal) { applicationPage += 1; loadApplications(); } });
   $('refreshAll').addEventListener('click', async () => {
     try { await loadClasses(); await loadApplications(); show('globalMessage', 'Admissions workspace refreshed.', 'success'); }
     catch (error) { show('globalMessage', error.message); }
