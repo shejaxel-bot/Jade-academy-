@@ -163,6 +163,33 @@
     $('applicationsPanel').classList.toggle('hidden', button.dataset.tab !== 'applications');
     $('directPanel').classList.toggle('hidden', button.dataset.tab !== 'direct');
   }));
+  $('reissueForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clear('reissueMessage');
+    const button = $('reissueButton');
+    button.disabled = true;
+    button.textContent = 'Creating link…';
+    const payload = Object.fromEntries(new FormData($('reissueForm')).entries());
+    try {
+      const result = await api('/api/admissions/accounts/setup-link', {
+        method: 'POST', body: JSON.stringify({ user_code: payload.user_code.trim() }),
+      });
+      const link = setupLink(result.setup_token);
+      $('setupResultBody').innerHTML =
+        '<div class="notice">Fresh one-time setup link for ' + esc(result.role) + ' account <b>' + esc(result.user_code) +
+        '</b>. The previous unused link is now invalid. Share this link privately.</div><div class="setup-links"><a target="_blank" rel="noopener" href="' +
+        esc(link) + '">' + esc(link) + '</a></div>';
+      $('setupResult').classList.remove('hidden');
+      $('setupResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      show('reissueMessage', 'A fresh setup link was created.', 'success');
+      $('reissueForm').reset();
+    } catch (error) {
+      show('reissueMessage', error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Create a fresh setup link';
+    }
+  });
   $('reloadApplications').addEventListener('click', loadApplications);
   $('statusFilter').addEventListener('change', () => { applicationPage = 1; loadApplications(); });
   $('applicationPrev').addEventListener('click', () => { if (applicationPage > 1) { applicationPage -= 1; loadApplications(); } });
