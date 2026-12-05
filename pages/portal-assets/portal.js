@@ -59,7 +59,7 @@
           api('/api/grades/student/'+id),api('/api/attendance/student/'+id+'/summary'),api('/api/fees/student/'+id)
         ]);
         let html='';
-        if(report.status==='fulfilled'){const d=report.value.data||report.value;html+='<h3>Report card</h3><pre>'+esc(JSON.stringify(d,null,2))+'</pre>';}else html+='<p class="status error">Report card: '+esc(report.reason.message)+'</p>';
+        if(report.status==='fulfilled'){const groups=report.value.data||{};const rows=Object.values(groups).flatMap(g=>(g.subjects||[]).map(x=>[esc(x.subject),esc(g.term),esc(g.academic_year),esc(x.cat_score),esc(x.exam_score),esc(x.total_score),esc(x.grade_letter)]));html+='<h3>Academic progress</h3>'+table(['Subject','Term','Academic year','CAT','Exam','Total','Grade'],rows,'No grades have been published yet.');}else html+='<p class="status error">Academic progress: '+esc(report.reason.message)+'</p>';
         if(attendance.status==='fulfilled'){html+='<h3>Attendance</h3><p>Attendance rate: '+esc(attendance.value.summary?.attendance_rate||'—')+'</p>';}else html+='<p class="status error">Attendance: '+esc(attendance.reason.message)+'</p>';
         if(fees.status==='fulfilled'){const sum=fees.value.statement?.summary||{};html+='<h3>Fee statement</h3><p>Charged: '+money(sum.total_charged)+' · Paid: '+money(sum.total_paid)+' · Balance: '+money(sum.total_balance)+'</p>';}else html+='<p class="status error">Fees: '+esc(fees.reason.message)+'</p>';
         box.innerHTML=html;
