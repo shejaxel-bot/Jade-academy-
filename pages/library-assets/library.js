@@ -1,0 +1,86 @@
+(() => {
+  const API = (window.JAXE_API_BASE_URL || '').replace(/\/$/, '');
+  const token = () => sessionStorage.getItem('jaxe_library_token');
+  const user = () => { try { return JSON.parse(sessionStorage.getItem('jaxe_library_user') || 'null'); } catch { return null; } };
+  const api = async (path, options={}) => {
+    const headers = new Headers(options.headers || {});
+    if (token()) headers.set('Authorization', 'Bearer ' + token());
+    if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type','application/json');
+    const response = await fetch(API + path, {...options, headers});
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) { sessionStorage.removeItem('jaxe_library_token'); sessionStorage.removeItem('jaxe_library_user'); }
+    if (!response.ok || data.success === false) throw new Error(data.message || 'Request failed.');
+    return data;
+  };
+  const loginModal = document.getElementById('loginModal');
+  const showLogin = () => loginModal?.classList.add('open');
+  const closeLogin = () => loginModal?.classList.remove('open');
+  document.querySelectorAll('[data-open-login]').forEach(el => el.addEventListener('click', showLogin));
+  document.querySelectorAll('[data-close-login]').forEach(el => el.addEventListener('click', closeLogin));
+  const loginForm = document.getElementById('studentLoginForm');
+  loginForm?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const status = document.getElementById('loginStatus');
+    const submit = loginForm.querySelector('button[type=submit]');
+    status.textContent = 'Checking your school account…'; submit.disabled = true;
+    try {
+      const body = {user_code: document.getElementById('loginCode').value.trim(), password: document.getElementById('loginPassword').value};
+      const result = await api('/api/auth/login', {method:'POST', body:JSON.stringify(body)});
+      if (!['student','admin'].includes(result.user?.role)) throw new Error('This Library login is for students and Library administrators.');
+      sessionStorage.setItem('jaxe_library_token', result.token);
+      sessionStorage.setItem('jaxe_library_user', JSON.stringify(result.user));
+      location.href = 'resources.html';
+    } catch(err) { status.textContent = err.message; }
+    finally { submit.disabled = false; }
+  });
+  document.querySelectorAll('[data-logout]').forEach(el => el.addEventListener('click', () => {
+    sessionStorage.removeItem('jaxe_library_token'); sessionStorage.removeItem('jaxe_library_user'); location.href='library.html';
+  }));
+  const requireSession = () => {
+    if (!token() || !user()) { location.href='library.html?login=required'; return false; }
+    const name=document.getElementById('signedInName'); if(name) name.textContent=user().full_name || 'Student';
+    const admin = user().role === 'admin';
+    document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden',!admin));
+    return true;
+  };
+  const categoryCards = [
+    ['📖','Textbooks & Study Guides','books','Browse digital textbooks and subject study guides for every school section.'],
+    ['📄','Past Exam Papers','past-papers','Prepare with national and Cambridge past papers and revision materials.'],
+    ['🎥','Video Lessons','video-lessons','Watch curated lessons and learn at your own pace.'],
+    ['📰','Academic Journals','journals','Explore research, journals and academic publications.'],
+    ['📋','Lesson Resources','lesson-resources','Find teacher notes, worksheets and classroom learning materials.'],
+    ['🌐','Online Databases','online-databases','Explore trusted encyclopedias, maps, atlases and reference collections.']
+  ];
+  const grid=document.getElementById('categoryGrid');
+  if(grid) grid.innerHTML=categoryCards.map(([icon,title,slug,desc])=>'<a class="resource-card" href="'+slug+'.html"><div class="resource-icon">'+icon+'</div><h3>'+title+'</h3><p>'+desc+'</p><span class="card-link">Explore resources →</span></a>').join('');
+  const page=document.body.dataset.category;
+  if(page && requireSession()) {
+    const load=async()=>{
+      const list=document.getElementById('resourceList');
+      try {
+        const data=await api('/api/library/resources?category='+encodeURIComponent(page));
+        if(!data.resources?.length){list.innerHTML='<div class="empty">No resources have been published here yet. Please check again soon.</div>';return;}
+        list.innerHTML=data.resources.map(r=>'<article class="file-item"><div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.description || 'Learning resource')+' · '+escapeHtml(r.original_filename || r.resource_type || 'Digital resource')+'</p></div><a class="btn" href="'+safeUrl(r.file_url)+'" target="_blank" rel="noopener noreferrer">Open resource ↗</a></article>').join('');
+      } catch(err){list.innerHTML='<div class="empty">'+escapeHtml(err.message)+'</div>';}
+    }; load();
+  }
+  const resourcesPage=document.getElementById('resourcesPage');
+  if(resourcesPage) {
+    if(!requireSession()) return;
+    const form=document.getElementById('uploadForm');
+    form?.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const status=document.getElementById('uploadStatus'), button=form.querySelector('button[type=submit]');
+      button.disabled=true; status.textContent='Uploading securely…';
+      try {
+        const result=await api('/api/library/resources',{method:'POST',body:new FormData(form)});
+        status.textContent=result.message || 'Resource uploaded successfully.';
+        form.reset();
+      } catch(err){status.textContent=err.message;}
+      finally{button.disabled=false;}
+    });
+  }
+  function escapeHtml(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function safeUrl(value){try{const u=new URL(value,location.origin);return ['https:','http:'].includes(u.protocol)?u.href:'#';}catch{return '#';}}
+  if(new URLSearchParams(location.search).get('login')==='required') showLogin();
+})();
