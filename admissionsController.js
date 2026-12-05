@@ -40,7 +40,7 @@ function validateStudentAndParent(body) {
     requested_class: clean(body.requested_class, 100),
     student_address: clean(body.student_address, 2000),
     parent_full_name: clean(body.parent_full_name, 120, true),
-    parent_email: clean(body.parent_email, 100, true),
+    parent_email: (clean(body.parent_email, 100, true) || '').toLowerCase(),
     parent_phone: clean(body.parent_phone, 20, true),
     parent_occupation: clean(body.parent_occupation, 100),
     parent_relationship: clean(body.parent_relationship, 50),
@@ -160,7 +160,7 @@ exports.listApplications = async (req, res) => {
   const limit = Number(req.query.limit || 25);
   const status = typeof req.query.status === 'string' ? req.query.status : '';
   const statuses = new Set(['submitted', 'under_review', 'accepted', 'rejected', 'withdrawn']);
-  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     return res.status(400).json({ success: false, message: 'page must be positive and limit must be between 1 and 100.' });
   }
   if (status && !statuses.has(status)) return res.status(400).json({ success: false, message: 'Invalid application status.' });
