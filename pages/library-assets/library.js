@@ -25,7 +25,7 @@
     const link = document.createElement('a');
     link.href = objectUrl; link.download = filename || 'learning-resource';
     document.body.appendChild(link); link.click(); link.remove();
-    URL.revokeObjectURL(objectUrl);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   };
   const loginModal = document.getElementById('loginModal');
   const showLogin = () => loginModal?.classList.add('open');
