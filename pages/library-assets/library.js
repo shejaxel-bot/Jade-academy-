@@ -12,6 +12,21 @@
     if (!response.ok || data.success === false) throw new Error(data.message || 'Request failed.');
     return data;
   };
+  const downloadFile = async (id, filename) => {
+    const headers = new Headers();
+    if (token()) headers.set('Authorization', 'Bearer ' + token());
+    const response = await fetch(API + '/api/library/resources/' + encodeURIComponent(id) + '/download', {headers});
+    if (!response.ok) {
+      if (response.status === 401) location.href = 'library.html?login=required';
+      throw new Error('The file could not be downloaded. Please sign in again or contact the school.');
+    }
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl; link.download = filename || 'learning-resource';
+    document.body.appendChild(link); link.click(); link.remove();
+    URL.revokeObjectURL(objectUrl);
+  };
   const loginModal = document.getElementById('loginModal');
   const showLogin = () => loginModal?.classList.add('open');
   const closeLogin = () => loginModal?.classList.remove('open');
@@ -60,7 +75,13 @@
       try {
         const data=await api('/api/library/resources?category='+encodeURIComponent(page));
         if(!data.resources?.length){list.innerHTML='<div class="empty">No resources have been published here yet. Please check again soon.</div>';return;}
-        list.innerHTML=data.resources.map(r=>'<article class="file-item"><div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.description || 'Learning resource')+' · '+escapeHtml(r.original_filename || r.resource_type || 'Digital resource')+'</p></div><a class="btn" href="'+safeUrl(r.file_url)+'" target="_blank" rel="noopener noreferrer">Open resource ↗</a></article>').join('');
+        list.innerHTML=data.resources.map(r=>'<article class="file-item"><div><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.description || 'Learning resource')+' · '+escapeHtml(r.original_filename || 'Digital resource')+'</p></div><button class="btn" type="button" data-download-id="'+Number(r.id)+'" data-download-name="'+escapeHtml(r.original_filename || r.title)+'">Download resource ↓</button></article>').join('');
+        list.querySelectorAll('[data-download-id]').forEach(button => button.addEventListener('click', async () => {
+          button.disabled=true;
+          try { await downloadFile(button.dataset.downloadId, button.dataset.downloadName); }
+          catch(err) { const status=document.createElement('p'); status.className='status'; status.textContent=err.message; button.parentElement.appendChild(status); }
+          finally { button.disabled=false; }
+        }));
       } catch(err){list.innerHTML='<div class="empty">'+escapeHtml(err.message)+'</div>';}
     }; load();
   }
@@ -81,6 +102,5 @@
     });
   }
   function escapeHtml(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function safeUrl(value){try{const u=new URL(value,location.origin);return ['https:','http:'].includes(u.protocol)?u.href:'#';}catch{return '#';}}
   if(new URLSearchParams(location.search).get('login')==='required') showLogin();
 })();
