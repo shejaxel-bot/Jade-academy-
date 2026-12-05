@@ -9,7 +9,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "check:syntax": "node --check server.js && node --check db.js && node --check auth.js && node --check authController.js && node --check studentAccess.js && node --check studentController.js && node --check classController.js && node --check teacherController.js && node --check userController.js && node --check adminGradeController.js && node --check gradeController.js && node --check feeController.js && node --check attendanceController.js && node --check index.js && node --check scripts/create-admin.js && node --check test/studentAccess.test.js",
+    "check:syntax": "node --check server.js && node --check db.js && node --check auth.js && node --check authController.js && node --check studentAccess.js && node --check studentController.js && node --check classController.js && node --check teacherController.js && node --check userController.js && node --check adminGradeController.js && node --check gradeController.js && node --check feeController.js && node --check attendanceController.js && node --check index.js && node --check scripts/create-admin.js && node --check test/studentAccess.test.js && node --check libraryController.js && node --check pages/library-assets/library.js",
     "create-admin": "node scripts/create-admin.js"
   },
   "engines": {
@@ -23,6 +23,7 @@
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "multer": "^2.0.2"
   }
 }

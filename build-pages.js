@@ -554,7 +554,9 @@ const pages = {
   'events.html': events, 'contact.html': contact,
   'nursery.html': nursery, 'primary.html': primary,
   'secondary.html': secondary, 'cambridge.html': cambridge,
-  'calendar.html': calendar, 'library.html': library,
+  'calendar.html': calendar,
+  // library.html is maintained as a dedicated authenticated frontend page.
+  // Keep it out of this generator so builds do not overwrite the live Library experience.
 };
 
 const outputDir = path.join(__dirname, 'pages');
