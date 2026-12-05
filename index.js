@@ -50,6 +50,9 @@ router.put('/teachers/:id', protect, authorize('admin'), teacherCtrl.updateTeach
 //  STUDENT ROUTES  /api/students
 // ══════════════════════════════════════════════════
 
+// Parent: list only student profiles linked to the authenticated parent account.
+router.get('/parents/me/students', protect, authorize('parent'), parentCtrl.getMyStudents);
+
 // My own profile (student logs in and views their info)
 router.get('/students/me',
   protect, authorize('student'),
