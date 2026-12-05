@@ -56,7 +56,7 @@
       box.classList.remove('hidden');box.innerHTML='<p class="loading">Loading academic and attendance records…</p>';
       try{
         const [report,attendance,fees]=await Promise.allSettled([
-          api('/api/grades/report-card/'+id+'?term=term1&academic_year='+encodeURIComponent((new Date().getFullYear())+'-'+(new Date().getFullYear()+1))),api('/api/attendance/student/'+id+'/summary'),api('/api/fees/student/'+id)
+          api('/api/grades/student/'+id),api('/api/attendance/student/'+id+'/summary'),api('/api/fees/student/'+id)
         ]);
         let html='';
         if(report.status==='fulfilled'){const d=report.value.data||report.value;html+='<h3>Report card</h3><pre>'+esc(JSON.stringify(d,null,2))+'</pre>';}else html+='<p class="status error">Report card: '+esc(report.reason.message)+'</p>';
@@ -69,12 +69,15 @@
   async function teacherDashboard(){
     const d=await api('/api/classes');
     const classes=d.data||[];
-    $('classSelect').innerHTML='<option value="">Choose an assigned class</option>'+classes.map(c=>'<option value="'+Number(c.id)+'">'+esc(c.name)+' · '+esc(c.section)+' · '+esc(c.academic_year)+'</option>').join('');
+    $('classSelect').innerHTML='<option value="">Choose an assigned class</option>'+classes.map(c=>'<option value="'+Number(c.id)+'" data-homeroom="'+(Number(c.teacher_id)===Number(account.id)?'1':'0')+'">'+esc(c.name)+' · '+esc(c.section)+' · '+esc(c.academic_year)+'</option>').join('');
     $('classSelect').addEventListener('change',loadClass);
     $('gradeTerm').value='term1';
     $('gradeYear').value=(new Date().getFullYear())+'-'+(new Date().getFullYear()+1);
     async function loadClass(){
       const id=$('classSelect').value;
+      const selected=$('classSelect').selectedOptions[0];
+      const homeroom=selected?.dataset.homeroom==='1';
+      $('attendancePanel').classList.toggle('hidden',!homeroom);
       if(!id){$('classData').innerHTML='';return;}
       try{
         const [students,subjects]=await Promise.all([api('/api/grades/classes/'+id+'/students'),api('/api/grades/classes/'+id+'/subjects')]);
