@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Admissions | Jaxe Academy</title>
+  <script src="../api-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0a1628;--gold:#c9973a;--paper:#f5f6f8;--line:#e2e6ec;--muted:#69788b;--green:#176b46}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:15px 'DM Sans',sans-serif}
+    header{background:var(--navy);color:white;padding:22px max(20px,calc((100% - 1040px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+    header a{color:#f0c66f;text-decoration:none;font-weight:600}.brand{font:700 23px 'Playfair Display',serif}.brand small{display:block;font:11px 'DM Sans',sans-serif;color:#c7d0dc;letter-spacing:2px;margin-top:4px}
+    main{max-width:1040px;margin:38px auto;padding:0 20px}.intro{margin-bottom:22px}.intro h1{font:700 clamp(30px,5vw,42px) 'Playfair Display',serif;margin:0 0 9px}.intro p{color:var(--muted);line-height:1.7;margin:0}
+    .card{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #15263a0b}
+    .section-title{font-size:16px;font-weight:700;margin:5px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:600}
+    input,select,textarea{width:100%;padding:12px 13px;border:1px solid #cfd6df;border-radius:8px;background:white;color:var(--navy);font:inherit;min-height:45px}
+    textarea{min-height:86px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #c9973a55;border-color:var(--gold)}
+    .hint{color:var(--muted);font-size:12px;line-height:1.5}.actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:24px}
+    button{border:0;background:var(--gold);color:#172234;border-radius:8px;padding:13px 22px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+    .message{display:none;margin:0 0 18px;padding:14px 16px;border-radius:9px;line-height:1.5}.message.show{display:block}.message.error{background:#fff0ee;color:#9c3028}.message.success{background:#eaf6ee;color:var(--green)}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}header{align-items:flex-start;flex-direction:column}main{margin:25px auto}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">Jaxe Academy<small>UBUREZI BUZIRA INENGE</small></div><a href="../index.html">← Back to website</a></header>
+  <main>
+    <div class="intro"><h1>Student Admission Application</h1><p>Welcome to Jaxe Academy. Complete this form to apply for admission. The school will review your application and contact you using the parent or guardian details provided.</p></div>
+    <section class="card">
+      <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+      <form id="admissionForm">
+        <h2 class="section-title">Student information</h2>
+        <div class="grid">
+          <div class="field"><label for="first">First name *</label><input id="first" name="student_first_name" maxlength="80" required></div>
+          <div class="field"><label for="middle">Middle name</label><input id="middle" name="student_middle_name" maxlength="80"></div>
+          <div class="field"><label for="last">Last name *</label><input id="last" name="student_last_name" maxlength="80" required></div>
+          <div class="field"><label for="dob">Date of birth *</label><input id="dob" name="date_of_birth" type="date" required></div>
+          <div class="field"><label for="gender">Gender *</label><select id="gender" name="gender" required><option value="">Select gender</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div>
+          <div class="field"><label for="section">School section *</label><select id="section" name="requested_section" required><option value="">Select section</option><option value="nursery">Nursery</option><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="cambridge">Cambridge</option></select></div>
+          <div class="field"><label for="class">Requested class / stage</label><input id="class" name="requested_class" maxlength="100" placeholder="e.g. Primary 4 or Stage 2"></div>
+          <div class="field full"><label for="address">Student home address</label><textarea id="address" name="student_address" maxlength="2000" placeholder="District, sector, cell or other helpful directions"></textarea></div>
+        </div>
+        <h2 class="section-title" style="margin-top:28px">Parent or guardian information</h2>
+        <div class="grid">
+          <div class="field"><label for="parentName">Parent / guardian full name *</label><input id="parentName" name="parent_full_name" maxlength="120" required></div>
+          <div class="field"><label for="relationship">Relationship to student</label><input id="relationship" name="parent_relationship" maxlength="50" placeholder="e.g. Mother, Father, Guardian"></div>
+          <div class="field"><label for="email">Email address *</label><input id="email" name="parent_email" type="email" maxlength="100" required></div>
+          <div class="field"><label for="phone">Phone number *</label><input id="phone" name="parent_phone" type="tel" maxlength="20" placeholder="+250..." required></div>
+          <div class="field full"><label for="occupation">Occupation</label><input id="occupation" name="parent_occupation" maxlength="100"></div>
+        </div>
+        <div class="actions"><button id="submitButton" type="submit">Submit application</button><span class="hint">Fields marked * are required. Submitting an application does not guarantee admission.</span></div>
+      </form>
+    </section>
+  </main>
+  <footer>Jaxe Academy · Admissions Office</footer>
+  <script src="admissions.js"></script>
+</body>
+</html>

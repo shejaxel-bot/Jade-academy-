@@ -1,5 +1,6 @@
 // routes/index.js
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router  = express.Router();
 
 const { protect, authorize } = require('./auth');
@@ -8,6 +9,7 @@ const libraryCtrl = require('./libraryController');
 const parentCtrl = require('./parentController');
 const userCtrl = require('./userController');
 const studentCtrl = require('./studentController');
+const admissionsCtrl = require('./admissionsController');
 const gradeCtrl = require('./gradeController');
 const adminGradeCtrl = require('./adminGradeController');
 const feeCtrl = require('./feeController');
@@ -26,6 +28,29 @@ router.post('/auth/login',           authCtrl.login);
 router.post('/auth/register',        protect, authorize('admin'), authCtrl.register);
 router.get( '/auth/me',              protect, authCtrl.getMe);
 router.put( '/auth/change-password', protect, authCtrl.changePassword);
+
+// ADMISSIONS AND ACCOUNT ACTIVATION
+const admissionsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many applications from this network. Please try again later.' },
+});
+const setupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many setup attempts. Please try again later.' },
+});
+router.post('/admissions/applications', admissionsLimiter, admissionsCtrl.submitApplication);
+router.get('/admissions/applications', protect, authorize('admin'), admissionsCtrl.listApplications);
+router.patch('/admissions/applications/:id/review', protect, authorize('admin'), admissionsCtrl.reviewApplication);
+router.post('/admissions/applications/:id/approve', protect, authorize('admin'), admissionsCtrl.approveApplication);
+router.post('/admissions/students', protect, authorize('admin'), admissionsCtrl.registerStudentDirectly);
+router.post('/admissions/accounts/setup-link', protect, authorize('admin'), admissionsCtrl.reissueAccountSetup);
+router.post('/auth/complete-setup', setupLimiter, admissionsCtrl.completeAccountSetup);
 
 // DIGITAL LIBRARY: students browse/download; administrators publish files.
 router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.listResources);

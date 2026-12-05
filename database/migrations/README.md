@@ -44,3 +44,12 @@ Uploads are limited to 25 MB and allow selected PDF, Office, image, text and vid
 ## Permissions
 
 Student accounts are authenticated using the existing `users` table and bcrypt password hashes. Students must have an active linked student profile. Administrators can upload resources; students cannot upload, edit or delete resources. Parent and teacher accounts are not granted Library access by this initial implementation.
+
+
+## Student admissions migration
+
+Review and apply `002_create_admissions.sql` once to the same database used by the current API. This additive migration creates:
+- `admission_applications` for public parent/guardian submissions and administrator review.
+- `account_setup_tokens` for hashed, one-time account activation links.
+
+Do not import the legacy `database/schema.sql` file. New student and parent accounts are created inactive and become active only after a valid setup link is used. Setup links expire after 72 hours. Until an email provider is configured, the administrator must share each one-time link privately with the intended recipient.
