@@ -19,7 +19,7 @@ test('subject teacher receives only their assigned subject IDs for a class', asy
     id: dbPath, filename: dbPath, loaded: true,
     exports: { execute: async (sql, params) => {
       calls.push({sql,params});
-      if (calls.length === 1) return [[{id:3,teacher_id:8}]];
+      if (calls.length === 1) return [[{id:3,teacher_id:5}]];
       return [[{subject_id:12},{subject_id:14}]];
     }},
   };
