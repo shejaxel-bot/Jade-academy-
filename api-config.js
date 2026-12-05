@@ -4,6 +4,6 @@
 (() => {
   if (window.JAXE_API_URL) return;
   const host = window.location.hostname;
-  const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.app.github.dev');
+  const isLocal = host === 'localhost' || host === '127.0.0.1';
   window.JAXE_API_URL = isLocal ? 'http://127.0.0.1:5000' : '';
 })();
