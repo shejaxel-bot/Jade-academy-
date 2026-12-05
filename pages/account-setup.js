@@ -32,6 +32,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.message || 'Account activation failed.');
       form.hidden = true;
+      history.replaceState({}, document.title, location.pathname);
       show('Your account is active. Your sign-in code is ' + data.user_code + '. Return to the website and sign in as ' + data.role + ' using this code and your new password.', 'success');
     } catch (error) {
       show(error.message || 'A network error occurred. Please contact the school office.', 'error');
