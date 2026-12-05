@@ -285,6 +285,40 @@ exports.registerStudentDirectly = async (req, res) => {
   }
 };
 
+// POST /api/admissions/accounts/setup-link — issue a fresh link for an inactive student/parent account.
+exports.reissueAccountSetup = async (req, res) => {
+  const userCode = typeof req.body?.user_code === 'string' ? req.body.user_code.trim() : '';
+  if (!userCode || userCode.length > 30) return res.status(400).json({ success: false, message: 'Enter a valid student or parent user code.' });
+  let conn;
+  try {
+    conn = await db.getConnection();
+    await conn.beginTransaction();
+    const [rows] = await conn.execute(
+      'SELECT id, user_code, role, is_active FROM users WHERE user_code = ? LIMIT 1 FOR UPDATE',
+      [userCode]
+    );
+    if (!rows.length) throw httpError(404, 'Account not found.');
+    const account = rows[0];
+    if (!['student', 'parent'].includes(account.role)) throw httpError(400, 'Setup links can only be reissued for student or parent accounts.');
+    if (account.is_active) throw httpError(409, 'This account is already active. Use the normal password reset process instead.');
+    await conn.execute('DELETE FROM account_setup_tokens WHERE user_id = ? AND used_at IS NULL', [account.id]);
+    const setup_token = await issueSetupToken(conn, account.id);
+    await conn.commit();
+    return res.json({
+      success: true,
+      message: 'A fresh one-time setup link has been created. Share it privately.',
+      user_code: account.user_code,
+      role: account.role,
+      setup_token,
+    });
+  } catch (err) {
+    if (conn) { try { await conn.rollback(); } catch (rollbackError) { console.error('Reissue setup link rollback failed:', rollbackError); } }
+    return sendError(res, err, 'Reissue account setup link failed:');
+  } finally {
+    if (conn) conn.release();
+  }
+};
+
 exports.completeAccountSetup = async (req, res) => {
   const token = req.body?.token;
   const password = req.body?.password;
