@@ -54,6 +54,27 @@ exports.uploadResource = (req, res) => upload(req, res, async (uploadError) => {
   }
 });
 
+
+exports.requireLibraryAccess = async (req, res, next) => {
+  if (req.user?.role === 'admin') return next();
+  if (req.user?.role !== 'student') {
+    return res.status(403).json({ success: false, message: 'Library access is limited to active students and administrators.' });
+  }
+  try {
+    const [rows] = await db.execute(
+      "SELECT id FROM students WHERE user_id = ? AND status = 'active' LIMIT 1",
+      [req.user.id]
+    );
+    if (!rows.length) {
+      return res.status(403).json({ success: false, message: 'An active student profile is required to access the Library.' });
+    }
+    return next();
+  } catch (err) {
+    console.error('Library student access check failed:', err);
+    return res.status(500).json({ success: false, message: 'Could not verify Library access.' });
+  }
+};
+
 exports.listResources = async (req, res) => {
   const { category } = req.query || {};
   if (category && !CATEGORIES.has(category)) return res.status(400).json({ success: false, message: 'Unknown Library collection.' });
