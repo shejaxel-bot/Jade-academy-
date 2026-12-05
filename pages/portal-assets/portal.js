@@ -81,7 +81,7 @@
       if(!id){$('classData').innerHTML='';return;}
       try{
         const [students,subjects]=await Promise.all([api('/api/grades/classes/'+id+'/students'),api('/api/grades/classes/'+id+'/subjects')]);
-        const st=students.data||[],su=(subjects.data||[]).filter(x=>x.teacher_id===undefined||Number(x.teacher_id)===Number(account.id));
+        const st=students.data||[],su=subjects.data||[];
         $('classData').innerHTML='<h3>Students</h3>'+table(['Name','Registration number'],st.map(s=>[esc(s.student_name),esc(s.reg_number)]))+'<h3>Assigned subjects</h3>'+table(['Subject','Teacher'],su.map(s=>[esc(s.name),esc(s.teacher_name||'—')]));
         $('gradeSubject').innerHTML='<option value="">Choose subject</option>'+su.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+'</option>').join('');
         $('attendanceRows').innerHTML=st.map(s=>'<tr><td>'+esc(s.student_name)+'</td><td>'+esc(s.reg_number)+'</td><td><select data-attendance="'+Number(s.student_id)+'"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></td></tr>').join('');
