@@ -27,8 +27,8 @@ router.get( '/auth/me',              protect, authCtrl.getMe);
 router.put( '/auth/change-password', protect, authCtrl.changePassword);
 
 // DIGITAL LIBRARY: students browse/download; administrators publish files.
-router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.listResources);
-router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.downloadResource);
+router.get('/library/resources', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.listResources);
+router.get('/library/resources/:id/download', protect, authorize('student', 'admin'), libraryCtrl.requireLibraryAccess, libraryCtrl.downloadResource);
 router.post('/library/resources', protect, authorize('admin'), libraryCtrl.uploadResource);
 
 // ══════════════════════════════════════════════════
