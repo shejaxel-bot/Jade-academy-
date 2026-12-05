@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admissions Workspace | Jaxe Academy</title><script src="api-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#0a1628;--gold:#c9973a;--paper:#f5f6f8;--line:#e2e6ec;--muted:#69788b;--green:#176b46;--red:#9c3028}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:14px 'DM Sans',sans-serif}
+    header{background:var(--navy);color:white;padding:17px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    header b{font:700 20px 'Playfair Display',serif}header a{color:#f0c66f;text-decoration:none;font-weight:600}
+    main{max-width:1500px;margin:28px auto;padding:0 22px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+    h1{font:700 32px 'Playfair Display',serif;margin:0 0 5px}.sub{color:var(--muted);margin:0}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--navy);color:white;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+    .tabs button.active,.btn.gold{background:var(--gold);color:#172234}.btn.red{background:#a83b32}.btn:disabled{opacity:.5;cursor:wait}
+    .panel{background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:20px;overflow:hidden}.panel-head{padding:16px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.panel-head h2{font-size:16px;margin:0}.panel-body{padding:18px}
+    .filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:600}
+    input,select,textarea{border:1px solid #cfd6df;border-radius:8px;padding:10px 11px;font:inherit;color:var(--navy);background:white;min-width:150px}
+    textarea{min-width:170px;min-height:56px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid .field.full{grid-column:1/-1}
+    .table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:1120px;font-size:12px}th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:12px;border-bottom:1px solid #eef0f3;vertical-align:top}
+    td .stack{display:grid;gap:7px;min-width:160px}.actions{display:flex;gap:6px;flex-wrap:wrap}.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2f6;color:#40536a;font-size:10px;text-transform:capitalize}.badge.submitted{background:#fff3d9;color:#80550a}.badge.accepted{background:#eaf6ee;color:var(--green)}.badge.rejected{background:#fff0ee;color:var(--red)}
+    .message{display:none;padding:12px 15px;border-radius:8px;margin:12px 0;line-height:1.5}.message.show{display:block}.message.error{background:#fff0ee;color:var(--red)}.message.success{background:#eaf6ee;color:var(--green)}.notice{padding:13px;border-radius:8px;background:#f4f6f8;color:var(--muted);line-height:1.5}
+    .setup-links{display:grid;gap:9px;margin-top:10px}.setup-links a{color:#875d12;font-weight:700;overflow-wrap:anywhere}.setup-links code{font-size:12px;color:var(--navy)}
+    .hidden{display:none!important}.required{color:#a83b32}@media(max-width:700px){header{padding:15px;align-items:flex-start;flex-direction:column}main{padding:0 12px;margin:20px auto}.grid{grid-template-columns:1fr}.grid .field.full{grid-column:auto}.field input,.field select,.field textarea{width:100%}}
+  </style>
+</head>
+<body>
+  <header><b>Jaxe Academy · Admissions</b><div><a href="admin-dashboard.html">← Admin dashboard</a> &nbsp; <a href="index.html">Website</a></div></header>
+  <main>
+    <div class="heading"><div><h1>Admissions workspace</h1><p class="sub">Review parent applications or register a student directly.</p></div><button class="btn" id="refreshAll" type="button">↻ Refresh</button></div>
+    <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+    <div class="tabs"><button class="active" data-tab="applications">Applications</button><button data-tab="direct">Direct student registration</button></div>
+    <section id="applicationsPanel" class="panel">
+      <div class="panel-head"><div><h2>Parent applications</h2><p class="sub">Review applications before creating student accounts.</p></div><div class="filters"><select id="statusFilter"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option></select><button class="btn" id="reloadApplications" type="button">Load applications</button></div></div>
+      <div id="applicationsMessage" class="message"></div>
+      <div class="table-wrap"><table><thead><tr><th>Application</th><th>Student</th><th>Parent / guardian</th><th>Requested placement</th><th>Status</th><th>Class assignment & review notes</th><th>Actions</th></tr></thead><tbody id="applicationRows"><tr><td colspan="7">Loading applications…</td></tr></tbody></table></div>
+    </section>
+    <section id="directPanel" class="panel hidden">
+      <div class="panel-head"><div><h2>Register a student directly</h2><p class="sub">Use this when a parent has completed admission with the school office.</p></div></div>
+      <div class="panel-body">
+        <div class="notice">A student account and parent account will be created securely. New accounts remain inactive until their one-time setup links are used. The student will sign in with the generated STU code.</div>
+        <div id="directMessage" class="message"></div>
+        <form id="directForm">
+          <h3>Student information</h3>
+          <div class="grid">
+            <div class="field"><label>First name <span class="required">*</span></label><input name="student_first_name" maxlength="80" required></div>
+            <div class="field"><label>Middle name</label><input name="student_middle_name" maxlength="80"></div>
+            <div class="field"><label>Last name <span class="required">*</span></label><input name="student_last_name" maxlength="80" required></div>
+            <div class="field"><label>Date of birth <span class="required">*</span></label><input name="date_of_birth" type="date" required></div>
+            <div class="field"><label>Gender <span class="required">*</span></label><select name="gender" required><option value="">Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div>
+            <div class="field"><label>Section <span class="required">*</span></label><select name="requested_section" id="directSection" required><option value="">Select</option><option value="nursery">Nursery</option><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="cambridge">Cambridge</option></select></div>
+            <div class="field"><label>Class <span class="required">*</span></label><select name="class_id" id="directClass" required><option value="">Load classes…</option></select></div>
+            <div class="field full"><label>Home address</label><textarea name="student_address" maxlength="2000"></textarea></div>
+          </div>
+          <h3>Parent / guardian information</h3>
+          <div class="grid">
+            <div class="field"><label>Full name <span class="required">*</span></label><input name="parent_full_name" maxlength="120" required></div>
+            <div class="field"><label>Relationship</label><input name="parent_relationship" maxlength="50" placeholder="Mother, Father, Guardian"></div>
+            <div class="field"><label>Email <span class="required">*</span></label><input name="parent_email" type="email" maxlength="100" required></div>
+            <div class="field"><label>Phone <span class="required">*</span></label><input name="parent_phone" type="tel" maxlength="20" required></div>
+            <div class="field"><label>Occupation</label><input name="parent_occupation" maxlength="100"></div>
+          </div>
+          <p><button class="btn gold" id="registerButton" type="submit">Create student registration</button></p>
+        </form>
+      </div>
+    </section>
+    <div id="setupResult" class="panel hidden"><div class="panel-head"><h2>Account setup links</h2></div><div class="panel-body" id="setupResultBody"></div></div>
+  </main>
+  <script src="admin-admissions.js"></script>
+</body>
+</html>
