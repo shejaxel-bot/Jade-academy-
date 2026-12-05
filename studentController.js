@@ -51,7 +51,9 @@ exports.getAllStudents = async (req, res) => {
 
     const where = conditions.length ? 'WHERE ' + conditions.join(' AND ') : '';
 
-    const [students] = await db.execute(
+    // Use query() here so mysql2 formats LIMIT/OFFSET values client-side;
+    // some MySQL-compatible servers reject them in server-side prepared statements.
+    const [students] = await db.query(
       `SELECT s.id, s.reg_number, u.full_name, u.email, u.phone,
               c.name AS class_name, c.section,
               s.gender, s.date_of_birth, s.status, s.admission_date
