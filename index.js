@@ -49,6 +49,7 @@ router.get('/admissions/applications', protect, authorize('admin'), admissionsCt
 router.patch('/admissions/applications/:id/review', protect, authorize('admin'), admissionsCtrl.reviewApplication);
 router.post('/admissions/applications/:id/approve', protect, authorize('admin'), admissionsCtrl.approveApplication);
 router.post('/admissions/students', protect, authorize('admin'), admissionsCtrl.registerStudentDirectly);
+router.post('/admissions/accounts/setup-link', protect, authorize('admin'), admissionsCtrl.reissueAccountSetup);
 router.post('/auth/complete-setup', setupLimiter, admissionsCtrl.completeAccountSetup);
 
 // DIGITAL LIBRARY: students browse/download; administrators publish files.
